@@ -1,0 +1,20 @@
+#!/bin/sh
+# Статус-бар dwm: [заряд][година] у правому куті.
+# "+" перед відсотками означає, що ноут заряджається.
+
+battery() {
+    for bat in /sys/class/power_supply/BAT*; do
+        [ -r "$bat/capacity" ] || continue
+        cap=$(cat "$bat/capacity")
+        state=$(cat "$bat/status" 2>/dev/null || echo "")
+        [ "$state" = "Charging" ] && sign="+" || sign=""
+        printf '[%s%s%%]' "$sign" "$cap"
+        return
+    done
+    # батареї немає (наприклад, стаціонарний комп'ютер)
+}
+
+while true; do
+    xsetroot -name "$(battery)[$(date +%H:%M)]"
+    sleep 30
+done

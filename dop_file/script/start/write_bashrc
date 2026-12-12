@@ -1,3 +1,0 @@
-#!/bin/bash
-
-echo "(cat ~/.cache/wal/sequences &)" >> $HOME/.bashrc

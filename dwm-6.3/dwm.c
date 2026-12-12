@@ -1481,7 +1481,8 @@ run(void)
 
 void
 runAutostart(void) {
-	system("cd ~/.config/dwm-6.3; ./autostart.sh &");
+	/* скрипт автозапуску лежить у ~/.config/dwm/autostart.sh (його ставить install.sh) */
+	system("f=\"$HOME/.config/dwm/autostart.sh\"; [ -x \"$f\" ] && \"$f\" &");
 }
 
 void
@@ -1685,7 +1686,7 @@ setup(void)
 	/* init appearance */
 	scheme = ecalloc(LENGTH(colors), sizeof(Clr *));
 	for (i = 0; i < LENGTH(colors); i++)
-		scheme[i] = drw_scm_create(drw, colors[i], alphas[i], 3);
+		scheme[i] = drw_scm_create(drw, (const char **)colors[i], alphas[i], 3);
 	/* init bars */
 	updatebars();
 	updatestatus();
@@ -2295,7 +2296,7 @@ xrdb(const Arg *arg)
   loadxrdb();
   int i;
   for (i = 0; i < LENGTH(colors); i++)
-				scheme[i] = drw_scm_create(drw, colors[i], alphas[i], 3);
+				scheme[i] = drw_scm_create(drw, (const char **)colors[i], alphas[i], 3);
   focus(NULL);
   arrange(NULL);
 }

@@ -1,0 +1,25 @@
+#!/bin/sh
+# Показує сповіщення, коли заряд падає до LOW% і ноут не на зарядці.
+# Сповіщає один раз, а не кожні кілька секунд.
+
+LOW=15
+warned=0
+
+while true; do
+    for bat in /sys/class/power_supply/BAT*; do
+        [ -r "$bat/capacity" ] || continue
+        cap=$(cat "$bat/capacity")
+        state=$(cat "$bat/status" 2>/dev/null || echo "")
+
+        if [ "$cap" -le "$LOW" ] && [ "$state" != "Charging" ]; then
+            if [ "$warned" -eq 0 ]; then
+                notify-send -u critical "Низький заряд батареї!" "Залишилось ${cap}%"
+                warned=1
+            fi
+        else
+            warned=0
+        fi
+        break
+    done
+    sleep 60
+done

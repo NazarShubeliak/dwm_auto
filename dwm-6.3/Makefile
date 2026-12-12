@@ -19,7 +19,8 @@ options:
 
 ${OBJ}: config.h config.mk
 
-config.h:
+# config.h оновлюється щоразу, коли змінено config.def.h
+config.h: config.def.h
 	cp config.def.h $@
 
 dwm: ${OBJ}

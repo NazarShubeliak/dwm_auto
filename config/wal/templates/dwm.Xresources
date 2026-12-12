@@ -1,0 +1,6 @@
+dwm.normfgcolor: {color0}
+dwm.normbgcolor: {color1}
+dwm.normbordercolor: {color2}
+dwm.selfgcolor: {color4}
+dwm.selbgcolor: {color5}
+dwm.selbordercolor: {color5}

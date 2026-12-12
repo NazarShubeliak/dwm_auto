@@ -1,0 +1,35 @@
+#!/bin/sh
+# Вибір Wi-Fi мережі через dmenu.
+# Увага: у звичайному dmenu пароль видно під час введення.
+
+set -eu
+
+ssid=$(nmcli --escape no -g SSID device wifi list --rescan yes \
+    | sed '/^$/d' | sort -u \
+    | dmenu -i -l 20 -p "WiFi:") || exit 0
+
+[ -n "$ssid" ] || exit 0
+
+# Мережа, до якої вже підключались, не потребує пароля
+if nmcli -g NAME connection show | grep -qxF "$ssid"; then
+    if nmcli connection up id "$ssid" >/dev/null; then
+        notify-send "Wi-Fi" "Підключено до $ssid"
+    else
+        notify-send -u critical "Wi-Fi" "Не вдалося підключитися до $ssid"
+    fi
+    exit 0
+fi
+
+pass=$(printf '' | dmenu -p "Пароль для $ssid (Enter, якщо мережа відкрита):") || exit 0
+
+if [ -n "$pass" ]; then
+    result=$(nmcli device wifi connect "$ssid" password "$pass" 2>&1) && ok=1 || ok=0
+else
+    result=$(nmcli device wifi connect "$ssid" 2>&1) && ok=1 || ok=0
+fi
+
+if [ "$ok" -eq 1 ]; then
+    notify-send "Wi-Fi" "Підключено до $ssid"
+else
+    notify-send -u critical "Wi-Fi" "$result"
+fi

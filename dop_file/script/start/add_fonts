@@ -1,4 +1,0 @@
-#!/bin/bash
-mkdir -p $HOME/.local/share/fonts/nerd-fonts
-mv $HOME/.config/dop_file/fonts/* /home/$USER/.local/share/fonts/nerd-fonts
-fc-cache -vf

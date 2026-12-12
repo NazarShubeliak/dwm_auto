@@ -1,0 +1,35 @@
+#!/bin/sh
+# Бере випадкову картинку з папки шпалер, ставить її через pywal
+# і перефарбовує dwm, Firefox (pywalfox) і Telegram.
+# Папку можна змінити змінною WALLPAPER_DIR.
+
+set -eu
+
+dir="${WALLPAPER_DIR:-$HOME/media/wallpaper}"
+
+if [ ! -d "$dir" ]; then
+    notify-send "wallpaper" "Немає папки $dir" 2>/dev/null || echo "Немає папки $dir" >&2
+    exit 1
+fi
+
+file=$(find "$dir" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | shuf -n 1)
+
+if [ -z "$file" ]; then
+    notify-send "wallpaper" "У $dir немає картинок" 2>/dev/null || echo "У $dir немає картинок" >&2
+    exit 1
+fi
+
+wal -q -i "$file"
+
+# Кольори для dwm генерує шаблон ~/.config/wal/templates/dwm.Xresources
+xrdb -merge "$HOME/.cache/wal/dwm.Xresources"
+# Super+F5 у dwm (патч xrdb) перечитує кольори без перезапуску
+xdotool key super+F5
+
+# Необов'язкові програми: якщо не встановлені, просто пропускаємо
+if command -v pywalfox >/dev/null 2>&1; then
+    pywalfox update || true
+fi
+if command -v wal-telegram >/dev/null 2>&1; then
+    wal-telegram --wal >/dev/null 2>&1 || true
+fi
