@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+# Виправляє кольори dwm після pywal, щоб текст не зливався з фоном.
+# Читає ~/.cache/wal/dwm.Xresources (його робить шаблон) і для пар
+# normfg/normbg та selfg/selbg перевіряє контраст (як у WCAG).
+# Якщо текст погано видно, замінює його на темний або світлий колір
+# з тієї ж палітри pywal, а якщо й так мало, то на чорний або білий.
+
+import json
+import os
+import re
+
+MIN_CONTRAST = 4.5  # 4.5 — норма WCAG для звичайного тексту
+
+cache = os.path.expanduser("~/.cache/wal")
+xres_path = os.path.join(cache, "dwm.Xresources")
+
+
+def luminance(hex_color):
+    h = hex_color.lstrip("#")
+    rgb = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def contrast(a, b):
+    la, lb = luminance(a), luminance(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+# Кандидати для тексту: найтемніший і найсвітліший кольори палітри
+try:
+    with open(os.path.join(cache, "colors.json")) as f:
+        wal = json.load(f)
+    palette = list(wal["colors"].values()) + list(wal["special"].values())
+except (OSError, KeyError, ValueError):
+    palette = []
+palette = [c for c in palette if re.fullmatch(r"#[0-9a-fA-F]{6}", c)]
+candidates = []
+if palette:
+    candidates += [min(palette, key=luminance), max(palette, key=luminance)]
+candidates += ["#000000", "#ffffff"]
+
+with open(xres_path) as f:
+    text = f.read()
+
+colors = dict(re.findall(r"^dwm\.(\w+):\s*(#[0-9a-fA-F]{6})\s*$", text, re.M))
+
+for fg_key, bg_key in (("normfgcolor", "normbgcolor"), ("selfgcolor", "selbgcolor")):
+    fg, bg = colors.get(fg_key), colors.get(bg_key)
+    if not fg or not bg or contrast(fg, bg) >= MIN_CONTRAST:
+        continue
+    # Перший кандидат з достатнім контрастом, інакше найконтрастніший
+    good = [c for c in candidates if contrast(c, bg) >= MIN_CONTRAST]
+    new = good[0] if good else max(candidates, key=lambda c: contrast(c, bg))
+    text = re.sub(rf"^(dwm\.{fg_key}:\s*)#[0-9a-fA-F]{{6}}", rf"\g<1>{new}", text, flags=re.M)
+
+with open(xres_path, "w") as f:
+    f.write(text)

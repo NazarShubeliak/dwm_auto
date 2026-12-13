@@ -22,6 +22,8 @@ fi
 wal -q -i "$file"
 
 # Кольори для dwm генерує шаблон ~/.config/wal/templates/dwm.Xresources
+# wal-dwm-contrast виправляє текст, якщо він зливається з фоном
+wal-dwm-contrast
 xrdb -merge "$HOME/.cache/wal/dwm.Xresources"
 # Super+F5 у dwm (патч xrdb) перечитує кольори без перезапуску
 xdotool key super+F5

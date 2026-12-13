@@ -6,21 +6,25 @@ dwm 6.3 (патчі xrdb, alpha, autostart), alacritty, picom, pywal зі змі
 
 ## Встановлення
 
+Після чистого встановлення Arch (потрібні інтернет, `git` і користувач із `sudo`):
+
 ```bash
-git clone https://github.com/CutieFrog/dwm_rice_aut.git
-cd dwm_rice_aut
-./install.sh
+git clone https://github.com/CutieFrog/dwm_rice_aut.git && ./dwm_rice_aut/install.sh
 ```
 
-Запускайте від звичайного користувача, `sudo` скрипт попросить сам.
-Скрипт можна запускати повторно: рядки в конфігах не дублюються,
-а ваші старі конфіги зберігаються з суфіксом `.bak.<дата>`.
+Скрипт сам ставить усі пакети (і з AUR), шрифти, конфіги, скрипти й плагіни neovim,
+збирає dwm, вмикає NetworkManager, а наприкінці **видаляє папку репозиторію**:
+усе потрібне вже скопійовано на місце.
+
+- Запускайте від звичайного користувача, `sudo` скрипт попросить сам.
+- `./install.sh --keep` встановлює все, але папку не видаляє.
+- Папка не видаляється й тоді, коли в ній є незакомічені зміни або коміти, яких немає на GitHub.
+- Скрипт можна запускати повторно: рядки в конфігах не дублюються,
+  а змінені вами конфіги перед заміною зберігаються з суфіксом `.bak.<дата>`.
 
 Після встановлення:
 1. Покладіть картинки в `~/media/wallpaper` (або задайте іншу папку змінною `WALLPAPER_DIR`).
-2. Відкрийте `nvim` і виконайте `:PlugInstall`.
-3. Увімкніть NetworkManager, якщо ще не ввімкнули: `sudo systemctl enable --now NetworkManager`.
-4. Перезайдіть на tty1, і dwm запуститься автоматично.
+2. Перезавантажтесь і увійдіть на tty1: dwm запуститься автоматично.
 
 ## Структура
 
@@ -32,14 +36,21 @@ config/alacritty/alacritty.toml    термінал
 config/nvim/init.vim               neovim
 config/wal/templates/dwm.Xresources  шаблон pywal: кольори для dwm
 scripts/wallpaper                  випадкові шпалери + перефарбування
+scripts/wal-dwm-contrast           виправляє кольори dwm, щоб текст не зливався з фоном
 scripts/dwm-status                 статус-бар: заряд і час
 scripts/battery-notify             сповіщення про низький заряд
 scripts/wifi-menu                  вибір Wi-Fi через dmenu
 fonts/agave/                       шрифт agave Nerd Font
 ```
 
-Конфіги й скрипти встановлюються як посилання на файли в цій папці,
-тож після `git pull` зміни підхоплюються одразу. Не видаляйте папку репозиторію.
+Куди що встановлюється:
+
+| Звідки | Куди |
+|---|---|
+| `config/*` | `~/.config/` |
+| `scripts/*` | `~/.local/bin/` |
+| `dwm-6.3/` | `~/.local/src/dwm/` (код), `/usr/local/bin/dwm` (програма) |
+| `fonts/agave/` | `~/.local/share/fonts/agave/` |
 
 ## Гарячі клавіші (Mod = Super)
 
@@ -57,9 +68,9 @@ fonts/agave/                       шрифт agave Nerd Font
 
 ## Як змінити dwm
 
-Редагуйте `dwm-6.3/config.def.h`, потім:
+Код dwm після встановлення лежить у `~/.local/src/dwm`. Редагуйте `config.def.h`, потім:
 
 ```bash
-cd dwm-6.3
-make clean && make && sudo make install
+cd ~/.local/src/dwm
+make && sudo make install
 ```
