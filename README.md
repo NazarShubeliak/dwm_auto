@@ -1,4 +1,4 @@
-# dwm_rice_aut
+# dwm_auto
 
 Автоматичне встановлення мого dwm-рісу на Arch Linux:
 dwm 6.3 (патчі xrdb, alpha, autostart), alacritty, picom, pywal зі змінними шпалерами,
@@ -9,7 +9,7 @@ dwm 6.3 (патчі xrdb, alpha, autostart), alacritty, picom, pywal зі змі
 Після чистого встановлення Arch (потрібні інтернет, `git` і користувач із `sudo`):
 
 ```bash
-git clone https://github.com/CutieFrog/dwm_rice_aut.git && ./dwm_rice_aut/install.sh
+git clone https://github.com/NazarShubeliak/dwm_auto.git && ./dwm_auto/install.sh
 ```
 
 Скрипт сам ставить усі пакети (і з AUR), шрифти, конфіги, скрипти й плагіни neovim,

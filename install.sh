@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Встановлення dwm-рісу на чистий Arch Linux однією командою:
 #
-#   git clone https://github.com/CutieFrog/dwm_rice_aut.git && ./dwm_rice_aut/install.sh
+#   git clone https://github.com/NazarShubeliak/dwm_auto.git && ./dwm_auto/install.sh
 #
 # Скрипт ставить пакети, копіює конфіги й скрипти, збирає dwm,
 # а наприкінці видаляє папку репозиторію: після встановлення вона не потрібна.
